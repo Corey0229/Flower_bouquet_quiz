@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>💐 花意心理測驗｜尋找屬於自己內心的花束</title>
+<meta name="description" content="選三朵屬於你的花，揭曉第一印象／內心真實／嚮往成為。單檔HTML，開啟即可遊玩。">
+<style>
+  :root{
+    --bg1:#fff1f2; /* rose-50 */
+    --bg2:#ffffff;
+    --bg3:#ecfdf5; /* emerald-50 */
+    --text:#27272a;
+    --muted:#52525b;
+    --card:#ffffffcc;
+    --border:#e5e7eb;
+    --accent:#10b981; /* emerald-500 */
+    --accent-50:#ecfdf5;
+    --accent-200:#a7f3d0;
+    --accent-700:#047857;
+    --rose-50:#fff1f2;
+    --rose-100:#ffe4e6;
+    --rose-300:#fda4af;
+    --rose-700:#be123c;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    color:var(--text);
+    background: linear-gradient(180deg, var(--rose-50), var(--bg2) 40%, var(--bg3));
+    line-height:1.65;
+  }
+  .container{max-width:1024px; margin:0 auto; padding:32px 16px;}
+  h1{font-size:clamp(22px, 3.5vw, 32px); margin:0 0 8px; font-weight:650; letter-spacing:.2px}
+  p.lead{color:#52525b; margin:6px 0 0; font-size:clamp(13px, 2.4vw, 16px)}
+  .toolbar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin:20px 0}
+  .chip{display:inline-flex; align-items:center; gap:6px; background:#ffffffcc; border:1px solid var(--border); padding:6px 12px; border-radius:999px; box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .btn{border:1px solid var(--border); background:#fff; padding:8px 12px; border-radius:999px; font-size:14px; cursor:pointer; transition:.15s; }
+  .btn:hover{background:#f8fafc}
+  .btn-rose{border-color:var(--rose-300); color:var(--rose-700); background:var(--rose-50)}
+  .btn-rose:hover{background:var(--rose-100)}
+  .grid{display:grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap:16px}
+  @media(min-width:640px){ .grid{grid-template-columns: repeat(2, minmax(0, 1fr));} }
+  @media(min-width:768px){ .grid{grid-template-columns: repeat(3, minmax(0, 1fr));} }
+  .card{
+    position:relative; background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:16px; box-shadow: var(--shadow);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, opacity .2s;
+    text-align:left;
+  }
+  .card:hover{ transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .card.disabled{opacity:.7; pointer-events:none}
+  .card.picked{outline:3px solid var(--accent);}
+  .card .title{display:flex; align-items:center; gap:10px; font-weight:650; font-size:16px}
+  .muted{color:var(--muted); font-size:14px}
+  .badge{
+    position:absolute; right:-8px; top:-8px; width:34px; height:34px; border-radius:999px;
+    display:flex; align-items:center; justify-content:center; background:var(--accent); color:#fff;
+    font-weight:700; box-shadow: var(--shadow);
+  }
+  .reveal{
+    margin-top:28px; text-align:center;
+  }
+  .reveal h2{font-size:clamp(18px, 3vw, 24px); margin:0 0 6px; font-weight:700}
+  .reveal p{margin:0; color:var(--muted)}
+  .results{display:grid; gap:16px; margin-top:18px}
+  @media(min-width:768px){ .results{grid-template-columns: repeat(3, minmax(0, 1fr));} }
+  .result-card{position:relative; background:#fff; border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow: var(--shadow); animation:fadeUp .4s ease both}
+  .role-pill{position:absolute; left:16px; top:-12px; background:var(--accent-50); color:var(--accent-700); border:1px solid var(--accent-200); border-radius:999px; padding:6px 10px; font-size:12px; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(16,185,129,.1)}
+  .result-title{display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; margin-bottom:6px}
+  .result-desc{font-size:14px; color:var(--muted); margin:0 0 10px}
+  ul.kv{list-style:none; padding:0; margin:0; font-size:14px}
+  ul.kv li{margin:4px 0}
+  .whisper{margin-top:10px; background:#fafafa; border:1px solid #f3f4f6; padding:10px; border-radius:12px; font-size:14px; color:#374151; font-style:italic}
+  .actions{display:flex; gap:10px; justify-content:center; margin-top:16px}
+  .btn-green{background:var(--accent); color:#fff; border:none}
+  .btn-green:hover{background:#0ea371}
+  .footnote{margin-top:12px; font-size:12px; color:#6b7280; text-align:center}
+  @keyframes fadeUp{from{opacity:0; transform:translate3d(0,8px,0)} to{opacity:1; transform:translate3d(0,0,0)}}
+</style>
+</head>
+<body>
+  <main class="container">
+    <header style="text-align:center; margin-bottom:16px">
+      <h1>💐 花意心理測驗｜尋找屬於自己內心的花束</h1>
+      <p class="lead">想像你正在花店裡—為自己搭配一束專屬花束。請依照直覺，排序三朵你想放進花束裡的植物；不需要思考太久，第一眼最吸引你的花就是答案。</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="chip">已選擇 <b id="count" style="margin:0 6px">0</b> / 3</div>
+      <div style="display:flex; gap:8px">
+        <button id="undoBtn" class="btn" disabled>↩︎ 上一步</button>
+        <button id="resetBtn" class="btn btn-rose">重新開始</button>
+      </div>
+    </div>
+
+    <section id="options" class="grid" aria-label="選擇區"></section>
+
+    <section id="reveal" class="reveal" style="display:none" aria-live="polite">
+      <h2>📖 現在，讓我們來揭曉——這三朵花各自訴說了你不同的面貌。</h2>
+      <p>第一朵＝第一印象｜第二朵＝內心真實｜第三朵＝嚮往成為</p>
+
+      <div id="results" class="results"></div>
+
+      <div class="actions">
+        <button id="copyBtn" class="btn btn-green">複製結果</button>
+        <button id="retryBtn" class="btn">再測一次</button>
+      </div>
+      <p class="footnote">※ 本測驗屬娛樂用途，結果僅供參考與自我探索。</p>
+    </section>
+  </main>
+
+<script>
+// ====== 資料 ======
+const RAW_OPTIONS = [
+  { id:'rose', name:'玫瑰', emoji:'🌹', neutral:'綻放鮮明、層層花瓣', meanings:{
+    imagery:'愛、熱情、界線',
+    symbol:'外表華麗卻有刺，代表吸引力與自我保護並存。',
+    language:'愛與美、勇敢與自尊。',
+    whisper:'你的光彩令人難忘，而你設下的界線，正是守護自己最美的方式。'
+  }},
+  { id:'lily', name:'百合', emoji:'🌸', neutral:'花瓣修長、姿態優雅', meanings:{
+    imagery:'純潔、重生、希望',
+    symbol:'莊重典雅，常與「新開始」與「祝福」相連。',
+    language:'純淨的心靈、祝福、守護。',
+    whisper:'你始終保有一顆清澈的心，讓你能在每一次起點裡找到力量。'
+  }},
+  { id:'gypsophila', name:'滿天星', emoji:'✨', neutral:'細小星點般的白花', meanings:{
+    imagery:'陪伴、守護、溫柔',
+    symbol:'小巧不張揚，卻能成為花束不可或缺的存在。',
+    language:'真摯的愛、無聲的守護。',
+    whisper:'即使不在人群中央，你的溫柔也悄悄守護著他人。'
+  }},
+  { id:'carnation', name:'康乃馨', emoji:'🌺', neutral:'花瓣褶皺、色彩溫暖', meanings:{
+    imagery:'感恩、關懷、溫情',
+    symbol:'承載母愛、關懷與無私奉獻。',
+    language:'真誠的愛、心靈慰藉。',
+    whisper:'你用關懷溫暖了他人，也提醒自己值得被同樣珍惜。'
+  }},
+  { id:'tulip', name:'鬱金香', emoji:'🌷', neutral:'線條簡單、花形飽滿', meanings:{
+    imagery:'優雅、浪漫、誠摯',
+    symbol:'簡單純粹卻飽滿，代表自信與真誠的情感。',
+    language:'博愛、體貼、永恆的祝福。',
+    whisper:'你不需多言，真誠的存在已是最動人的溫柔。'
+  }},
+  { id:'sunflower', name:'向日葵', emoji:'🌻', neutral:'朝著陽光、花盤明亮', meanings:{
+    imagery:'陽光、活力、堅定',
+    symbol:'始終向著太陽，代表樂觀與勇敢追夢。',
+    language:'熱情、仰望光明、忠誠。',
+    whisper:'你心中那束光，會帶領你跨越陰影，走向更廣闊的未來。'
+  }},
+  { id:'campanula', name:'桔梗', emoji:'💜', neutral:'花形清麗、色澤素雅', meanings:{
+    imagery:'誠實、堅定、守信',
+    symbol:'花形簡樸卻挺立，代表恆久不變的心。',
+    language:'真實的愛、永恆的約定。',
+    whisper:'你始終誠懇堅定，這份真心讓人安心依靠。'
+  }},
+  { id:'eucalyptus', name:'尤加利葉', emoji:'🌿', neutral:'葉片圓潤、色調清新', meanings:{
+    imagery:'清新、療癒、淨化',
+    symbol:'葉片清香，能淨化空間與心靈。',
+    language:'守護與療癒、帶來安寧。',
+    whisper:'你像一股清風，讓身邊的人得以深呼吸、放下負擔。'
+  }},
+  { id:'willowcatkin', name:'銀柳', emoji:'🌱', neutral:'絨毛花序、枝條挺立', meanings:{
+    imagery:'堅韌、希望、春天的象徵',
+    symbol:'枝條柔軟卻充滿生命力，寓意新生與富足。',
+    language:'堅強與重生、迎向新的希望。',
+    whisper:'即使歷經嚴寒，你依然會迎來新的春天。'
+  }},
+];
+
+const ROLES = [
+  { title:'你給世界的第一印象', desc:'代表你外在展現的樣子，是他人第一眼感受到的氣質或態度。' },
+  { title:'你內心真正的樣子', desc:'象徵你不一定會輕易展現，但深藏在內心的需求、渴望或特質。' },
+  { title:'你嚮往成為的自己', desc:'代表你對未來的期待，或你理想中的樣子。' },
+];
+
+// ====== 工具 ======
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function qs(sel, root=document){ return root.querySelector(sel); }
+function qsa(sel, root=document){ return Array.from(root.querySelectorAll(sel)); }
+
+// ====== 狀態 ======
+let shuffled = [];     // 打亂後的選項
+let selected = [];     // 已選 id 陣列
+
+// ====== 初始化 ======
+function init(){
+  shuffled = shuffle(RAW_OPTIONS);
+  selected = [];
+  renderOptions();
+  updateToolbar();
+  qs('#reveal').style.display = 'none';
+}
+
+function renderOptions(){
+  const root = qs('#options');
+  root.innerHTML = '';
+  shuffled.forEach(opt => {
+    const idx = selected.indexOf(opt.id);
+    const picked = idx !== -1;
+    const disabled = selected.length >= 3 && !picked;
+    const card = document.createElement('button');
+    card.className = 'card' + (picked ? ' picked' : '') + (disabled ? ' disabled' : '');
+    card.innerHTML = `
+      <div class="title"><div style="font-size:22px">${opt.emoji}</div><div>${opt.name}</div></div>
+      <div class="muted">${opt.neutral}</div>
+      ${picked ? `<div class="badge">${idx+1}</div>` : ''}
+    `;
+    card.addEventListener('click', () => onPick(opt.id));
+    root.appendChild(card);
+  });
+}
+
+function onPick(id){
+  if(selected.includes(id)) return;
+  if(selected.length >= 3) return;
+  selected.push(id);
+  renderOptions();
+  updateToolbar();
+  if(selected.length === 3){
+    setTimeout(showResults, 300);
+  }
+}
+
+function undo(){
+  if(selected.length===0) return;
+  selected.pop();
+  renderOptions();
+  updateToolbar();
+  qs('#reveal').style.display = 'none';
+}
+
+function resetAll(){
+  init();
+}
+
+function updateToolbar(){
+  qs('#count').textContent = String(selected.length);
+  qs('#undoBtn').disabled = selected.length === 0;
+}
+
+// ====== 結果 ======
+function showResults(){
+  const reveal = qs('#reveal');
+  const results = qs('#results');
+  results.innerHTML = '';
+  selected.forEach((id, i) => {
+    const item = RAW_OPTIONS.find(o => o.id === id);
+    const role = ROLES[i];
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    card.style.animationDelay = (i * 0.06)+'s';
+    card.innerHTML = `
+      <div class="role-pill"><strong>${i+1}</strong> <span>${role.title}</span></div>
+      <div class="result-title"><div style="font-size:22px">${item.emoji}</div><div>${item.name}</div></div>
+      <p class="result-desc">${role.desc}</p>
+      <ul class="kv">
+        <li><b>意象</b>：${item.meanings.imagery}</li>
+        <li><b>象徵</b>：${item.meanings.symbol}</li>
+        <li><b>花語</b>：${item.meanings.language}</li>
+      </ul>
+      <div class="whisper">📝 <em>${item.meanings.whisper}</em></div>
+    `;
+    results.appendChild(card);
+  });
+  reveal.style.display = 'block';
+}
+
+// ====== 分享 ======
+function buildShareText(){
+  const lines = [];
+  lines.push('💐 花意心理測驗｜我的花束結果');
+  selected.forEach((id, idx) => {
+    const data = RAW_OPTIONS.find(o => o.id === id);
+    const role = ROLES[idx];
+    lines.push(`\n${idx+1}. ${role.title}：${data.emoji} ${data.name}`);
+    lines.push(`・意象：${data.meanings.imagery}`);
+    lines.push(`・象徵：${data.meanings.symbol}`);
+    lines.push(`・花語：${data.meanings.language}`);
+    lines.push(`・花語小語：${data.meanings.whisper}`);
+  });
+  lines.push('\n（此測驗為娛樂用途）');
+  return lines.join('\n');
+}
+
+async function copyResult(){
+  const text = buildShareText();
+  try{
+    await navigator.clipboard.writeText(text);
+    alert('結果已複製到剪貼簿！');
+  }catch(e){
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('結果已複製到剪貼簿！');
+  }
+}
+
+// ====== 綁定事件 ======
+qs('#undoBtn').addEventListener('click', undo);
+qs('#resetBtn').addEventListener('click', resetAll);
+qs('#retryBtn').addEventListener('click', resetAll);
+qs('#copyBtn').addEventListener('click', copyResult);
+
+// 啟動
+init();
+</script>
+</body>
+</html>
